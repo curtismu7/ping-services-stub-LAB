@@ -3,6 +3,14 @@
   Canonical copy lives in AI-DEMO-Standalone/shared/top-menu/. Each app vendors an
   identical copy into web/src/top-menu/ (check with scripts/check-top-menu.sh).
   Colours come only from the standalone-ui.css tokens. Layout only, no new colours.
+
+  One top menu (criterion 28, spec docs/specs/2026-12-06-top-menu-standard.md): ShellBar's layout, the collapse steps
+  and the overflow guard's data-fit steps are at the end, scoped to .shell-bar--std, so a lab that has not moved to
+  ShellBar keeps its old bar after a re-vendor.
+  Final-UI header (W4, spec 2026-11-29-final-ui-standard §5): the bar's visual block
+  (.shell-bar container, .seg, .tbtn, .pop, .sheet, container queries, mode-chip) lives
+  in the SHARED standalone-ui.css so every lab and the mock agree. This file keeps only
+  what is specific to the TopMenu component: the rows, the sign-in slot, the label chrome.
 */
 
 /* All controls in the bar are one uniform height. */
@@ -18,7 +26,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   /* Same theme-aware text as the control fill: dark on light, white on dark (owner, 2026-11-13). */
   color: var(--text);
@@ -34,15 +42,13 @@
 .top-menu select,
 .top-menu a.top-menu__shelf {
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--fs-xs);
   padding: 0 0.7rem;
-  border-radius: 8px;
-  /* Filled control + strong border so the controls read on any header, light or dark (owner, 2026-11-13).
-     Light: pale fill, near-black border and text. Dark: dark fill, white border and text.
-     The fill is --control-bg (the family control token); the fallback keeps an older standalone-ui.css working. */
+  border-radius: var(--r-smd);
+  /* Filled control + strong border so the controls read on any header, light or dark (owner, 2026-11-13). */
   background: var(--control-bg, var(--surface-2));
   color: var(--text);
-  border: 1px solid var(--text);
+  border: 1px solid var(--border);
   cursor: pointer;
   text-decoration: none;
   display: inline-flex;
@@ -53,116 +59,26 @@
 .top-menu button:hover,
 .top-menu select:hover,
 .top-menu a.top-menu__shelf:hover {
-  border-color: var(--text);
   filter: brightness(1.08);
 }
 
-/* Shelf stands out: Ping-red (fixed brand red, NOT the lab's remapped --accent), with the arrow from ::after */
-.top-menu {
-  /* Ping red comes from the family tokens in standalone-ui.css (--accent/--accent-deep/--on-accent);
-     literals here would fail the labs' CSS-standard tests, which scan this vendored file. */
-}
-.top-menu a.top-menu__shelf--accent {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent-deep);
-  font-weight: 700;
-}
-
-.top-menu a.top-menu__shelf--accent:hover {
-  background: var(--accent-deep);
-  border-color: var(--on-accent);
-}
-
-.top-menu a.top-menu__shelf--accent::after { content: " \2197"; }
-.top-menu a.top-menu__shelf--accent,
-.top-menu a.shelf-link { vertical-align: middle; align-self: center; }
-
-.top-menu button[aria-pressed="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-.top-menu button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.top-menu select {
-  color: var(--text);
-  background: var(--control-bg, var(--surface));
-}
-
-.top-menu .top-menu__theme select {
-  min-width: 5.5rem;
-}
-
-/* Mock/Real stands out: accent-filled select. */
-.top-menu select.top-menu__mode {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent-deep, var(--accent));
-  font-weight: 700;
-}
-
-.top-menu select.top-menu__mode:hover {
-  border-color: var(--on-accent);
-}
-
-.top-menu select.top-menu__mode option {
-  color: var(--text);
-  background: var(--surface);
-}
-
-/* The one primary in the bar: Sign in. */
-.top-menu button.top-menu__signin {
-  background: var(--accent-gradient);
-  color: var(--on-accent);
-  border-color: transparent;
-  font-weight: 600;
-}
-
-/* Lab-specific controls ride the same bar with the same chrome. */
-.top-menu .top-menu__extra {
+/* The phone menu sheet lists Shelf and Help as links (a.tbtn). They are not buttons, so the rules above missed them and they
+   sat flush, square and full-size beside the sheet's buttons; give them the same box. Only in the sheet: in the bar row the
+   shared .shell-bar .tbtn rules style links and buttons alike. */
+.top-menu .sheet a.tbtn {
+  box-sizing: border-box;
+  padding: 0 0.7rem;
+  border-radius: var(--r-smd);
+  font-size: var(--fs-xs);
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  text-decoration: none;
+}
+@container shell (max-width: 599px) {
+  .shell-bar--std .top-menu .sheet a.tbtn { min-height: 44px; }
 }
 
-/* Owner-approved layout (2026-11-11): three right-aligned rows; the app's shell-bar
-   keeps brand + nav on the top line at the left. */
-.top-menu {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.55rem;
-  padding-left: 1rem;
-}
-
-.top-menu__row {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-/* Sign in stands alone: centered on the bar's top line. The slot is absolutely
-   positioned to the nearest positioned ancestor, so the app's shell-bar must set
-   `position: relative`. The slot renders first in DOM, positions independently. */
-.top-menu__signin-slot {
-  position: absolute;
-  left: 50%;
-  top: 0.65rem;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-/* Lab-provided ShelfLink (children) gets the same fixed Ping-red as the built-in Shelf link.
-   Placed under .top-menu/.shell-bar scopes so the --ping-red vars resolve. */
+/* Lab-provided ShelfLink (children) keeps the fixed Ping-red chrome. */
 .top-menu a.shelf-link,
 .shell-bar a.shelf-link {
   background: var(--accent);
@@ -175,6 +91,87 @@
 .top-menu a.shelf-link:hover,
 .shell-bar a.shelf-link:hover { background: var(--accent-deep); border-color: var(--on-accent); }
 
+.top-menu button:disabled,
+.top-menu button[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.top-menu select {
+  color: var(--text);
+  background: var(--control-bg, var(--surface));
+}
+
+.top-menu .top-menu__theme select {
+  min-width: 5.5rem;
+}
+
+/* The Vertical picker lines up with the bar's buttons (2026-12-05). The page's form rules reached
+   into the bar: `label { margin-top: 8px }`, `label > select { margin-top: 4px }` and the page's
+   select size (40px in some labs, 32px in others) inside a 32px label, so the picker sat 2-8px lower
+   than the 36px .tbtn buttons beside it.
+   Margins: three classes, so the reset outranks a lab's `label:not(.inline):not(.check) > select`.
+   Size: two classes only, so the page's `select { min-height: 40px }` loses but a lab's own
+   `.shell-bar .top-menu__ctl select { min-height: ... }` (loaded later) still sets its picker's size.
+   The heights follow the bar's buttons: 32px, and 36px from a 600px bar up (as .shell-bar .tbtn). */
+.top-menu .top-menu__row .top-menu__ctl {
+  height: auto;
+  margin: 0;
+}
+.top-menu .top-menu__row .top-menu__ctl > select {
+  margin: 0;
+}
+.top-menu .top-menu__ctl > select {
+  min-height: 32px;
+  padding-block: 0;
+}
+@container shell (min-width: 600px) {
+  .top-menu .top-menu__ctl > select {
+    min-height: 36px;
+  }
+}
+
+/* Lab-specific controls ride the same bar with the same chrome. */
+.top-menu .top-menu__extra {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Final-UI (W4): ONE right-aligned row; the sheet and popover position against the
+   app's positioned shell-bar (the app's shell-bar must set position: relative). */
+.top-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-left: 1rem;
+  position: static;
+}
+
+.top-menu__row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* The View popover hangs at the right end of the bar. Like the sheet it is positioned against the bar (the app's shell-bar has
+   position: relative), so .top-menu must stay unpositioned: anchored to it, the phone sheet opened off-screen. */
+.top-menu .pop {
+  top: calc(100% + 6px);
+  right: 16px;
+}
+
+/* The phone menu sheet drops below the bar: full width of the bar's container. */
+.top-menu .sheet {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+}
+
 /* Release notes dialog (what the version button opens when the lab passes no onVersion).
    The overlay and fallbacks are the dialog's own tokens: they are defined here (the checker's
    definition-line allowance) and every use reads var(), so no raw literal sits in a rule. */
@@ -185,8 +182,212 @@
   --rn-text: var(--text, #111);
 }
 .rn-backdrop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--rn-backdrop); }
-.rn-dialog { width: min(34rem, calc(100vw - 2rem)); max-height: min(80vh, 40rem); overflow: auto; border: 1px solid var(--rn-border); border-radius: 10px; padding: 1.25rem 1.5rem; background: var(--rn-surface); color: var(--rn-text); }
+.rn-dialog { width: min(34rem, calc(100vw - 2rem)); max-height: min(80vh, 40rem); overflow: auto; border: 1px solid var(--rn-border); border-radius: var(--r-md); padding: 1.25rem 1.5rem; background: var(--rn-surface); color: var(--rn-text); }
 .rn-dialog h2 { margin-top: 0; }
 .rn-dialog ul { padding-left: 1.2rem; }
 .rn-dialog li { margin: 0.4rem 0; }
 .rn-dialog code { overflow-wrap: anywhere; }
+
+/* A link in the bar's row (Shelf, Back to) takes the buttons' type and box. It drew larger, lighter text than its neighbours.
+   :where() keeps this at the buttons' specificity, so the shared .shell-bar .tbtn rules (colours, squeeze padding) still win. */
+:where(.shell-bar--std .top-menu__row) a.tbtn {
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  height: 32px;
+  padding: 0 0.7rem;
+  border-radius: var(--r-smd);
+  box-sizing: border-box;
+}
+
+/* Menus (Help, Account): page-coloured panels like the View popover, items as full-width rows. */
+.top-menu .top-menu__menu {
+  min-width: 15rem;
+  gap: var(--s-0h);
+  padding: var(--s-1);
+}
+.top-menu .top-menu__menu [role="menuitem"] {
+  font: inherit;
+  font-size: var(--fs-sm);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+}
+.top-menu .top-menu__menu [role="menuitem"]:hover,
+.top-menu .top-menu__menu [role="menuitem"]:focus-visible {
+  background: var(--surface-2);
+}
+.top-menu__menu-note {
+  padding: var(--s-2) var(--s-3);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* ===== One top menu: ShellBar (criterion 28) ===== */
+/* The bar's own box: dark in both themes, the gradient rule under it, edge to edge (it cancels the shared body padding).
+   Two classes, so a lab's leftover .shell-bar rule cannot change it. */
+.shell-bar.shell-bar--std {
+  position: relative;
+  display: block;
+  margin-inline: calc(-1 * max(var(--s-4), env(safe-area-inset-left, 0px))) calc(-1 * max(var(--s-4), env(safe-area-inset-right, 0px)));
+  padding: 0;
+  background: var(--box-dark);
+  color: var(--on-box);
+  border-bottom: 3px solid transparent;
+  border-image: var(--accent-gradient) 1;
+}
+.shell-bar--std .shell-bar__in {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: nowrap;
+  min-width: 0;
+  min-height: 56px;
+  padding-block: var(--s-2);
+  padding-inline: max(var(--s-4), env(safe-area-inset-left, 0px)) max(var(--s-4), env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+}
+.shell-bar--std .shell-brand {
+  flex: 0 1 auto;
+  min-width: calc(28px + 9ch);
+  color: var(--on-box);
+  text-decoration: none;
+  font-weight: 700;
+}
+.shell-bar--std .brand-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding-inline: var(--s-1);
+  box-sizing: border-box;
+  border-radius: var(--r-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+/* Console only: the official horizontal logo and the supplied light header. Buttons remain the standard kit controls. */
+.shell-bar.shell-bar--std.shell-bar--console {
+  --console-shell-bg: #ffffff;
+  --console-shell-text: #111827;
+  --console-shell-border: #e5e7eb;
+  --console-shell-hover: #f3f4f6;
+  --console-shell-current: #eef2f6;
+  --on-accent: var(--console-shell-bg);
+  --on-box: var(--console-shell-text);
+  --on-box-line: var(--console-shell-text);
+  background: var(--console-shell-bg);
+  color: var(--console-shell-text);
+  border-bottom: 1px solid var(--console-shell-border);
+  border-image: none;
+}
+.shell-bar--console .shell-bar__in { min-height: calc(var(--s-6) + var(--s-6)); padding-block: var(--s-2h); }
+.shell-bar--console .shell-brand { display: inline-flex; align-items: center; flex: 0 0 auto; min-width: 0; }
+.shell-bar--console .shell-brand__logo { display: block; width: 138px; height: 24px; max-width: 100%; object-fit: contain; }
+.shell-bar--std.shell-bar--console .shell-bar__nav a { color: var(--console-shell-text); }
+.shell-bar--std.shell-bar--console .shell-bar__nav a:hover { color: var(--console-shell-text); background: var(--console-shell-hover); }
+.shell-bar--std.shell-bar--console .shell-bar__nav a[aria-current="page"] { color: var(--console-shell-text); background: var(--console-shell-current); box-shadow: inset 0 -2px 0 var(--console-shell-border); }
+/* The Console bar remains white under an OS/explicit dark theme. Its text and currentColor icons
+   must therefore be light-surface dark, not the page's luminous --text. Row-only: the sheet keeps theme tokens. */
+.shell-bar--console .top-menu__row .seg button,
+.shell-bar--console .top-menu__row .seg button[aria-pressed="true"] { color: var(--on-box); }
+.shell-bar--console .top-menu__row .seg button[aria-pressed="true"]:not([aria-disabled="true"]) { background: var(--on-box); color: var(--on-accent); }
+.shell-bar--console .top-menu__row .seg button[aria-disabled]:not([aria-disabled="false"]) { opacity: 1; background: var(--on-accent); color: var(--on-box); }
+.shell-bar--console .top-menu__ctl { color: var(--on-box); }
+.shell-bar--console .top-menu__row .tbtn { color: var(--on-box); }
+.shell-bar--console .top-menu__row .tbtn .ic { color: var(--on-box); }
+.shell-bar--std .shell-brand__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.shell-bar--std .shell-bar__nav {
+  display: flex;
+  flex: none;
+  gap: var(--s-1);
+  flex-wrap: nowrap;
+}
+.shell-bar--std .shell-bar__nav a {
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--on-box) 78%, transparent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+}
+.shell-bar--std .shell-bar__nav a:hover {
+  color: var(--on-box);
+  background: color-mix(in srgb, var(--on-box) 8%, transparent);
+}
+.shell-bar--std .shell-bar__nav a[aria-current="page"] {
+  color: var(--on-box);
+  background: color-mix(in srgb, var(--on-box) 10%, transparent);
+  box-shadow: inset 0 -3px 0 var(--on-box-line);
+}
+.shell-bar--std .top-menu {
+  margin-left: auto;
+  flex: none;
+  padding-left: 0;
+}
+.shell-bar--std .top-menu__row {
+  flex-wrap: nowrap;
+}
+.shell-bar--std .top-menu__story-one {
+  display: none;
+}
+/* The default steps, by the bar's own width. */
+@container shell (min-width: 1200px) and (max-width: 1299px) {
+  .shell-bar--std .tbtn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .shell-bar--std .tbtn--squeeze { padding-inline: 9px; }
+}
+@container shell (max-width: 1099px) {
+  .shell-bar--std .top-menu__story-seg { display: none; }
+  .shell-bar--std .top-menu__story-one { display: inline-flex; }
+  .shell-bar--std .shell-bar__nav a { padding-inline: var(--s-2); }
+}
+@container shell (max-width: 899px) {
+  .shell-bar--std .shell-bar__nav { display: none; }
+  .shell-bar--std.shell-bar--nav .tbtn.shell__menu { display: inline-flex; }
+}
+@container shell (max-width: 599px) {
+  .shell-bar--std .shell-bar__in { gap: var(--s-1h); padding-block: var(--s-1); }
+  .shell-bar--std .top-menu__story-one { display: none; }
+}
+/* The overflow guard's steps (TopMenu sets data-fit on the bar when the row would overflow). */
+.shell-bar--std[data-fit="1"] .tbtn--lp .tbtn__label,
+.shell-bar--std[data-fit="2"] .tbtn__label,
+.shell-bar--std[data-fit="3"] .tbtn__label,
+.shell-bar--std[data-fit="4"] .tbtn__label,
+.shell-bar--std[data-fit="5"] .tbtn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.shell-bar--std[data-fit="1"] .tbtn--lp.tbtn--squeeze,
+.shell-bar--std[data-fit="2"] .tbtn--squeeze,
+.shell-bar--std[data-fit="3"] .tbtn--squeeze,
+.shell-bar--std[data-fit="4"] .tbtn--squeeze { padding-inline: 9px; }
+.shell-bar--std[data-fit="3"] .top-menu__story-seg,
+.shell-bar--std[data-fit="4"] .top-menu__story-seg { display: none; }
+.shell-bar--std[data-fit="3"] .top-menu__story-one,
+.shell-bar--std[data-fit="4"] .top-menu__story-one { display: inline-flex; }
+.shell-bar--std[data-fit="4"] .shell-bar__nav,
+.shell-bar--std[data-fit="5"] .shell-bar__nav,
+.shell-bar--std[data-fit="5"] .top-menu__row .hide-sm { display: none; }
+.shell-bar--std.shell-bar--nav[data-fit="4"] .tbtn.shell__menu,
+.shell-bar--std[data-fit="5"] .tbtn.shell__menu { display: inline-flex; }
+
+/* The page-scroll chord (pageScroll.js, criterion 27): the cursor says the page is in hand. Same rule as agent-run.css, so a page with only the header shows it. */
+html.rds-armed, html.rds-armed *, html.rds-dragging, html.rds-dragging * { cursor: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2213%22%20fill%3D%22%230b1626%22%20fill-opacity%3D%22.85%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22/%3E%3Cpath%20d%3D%22M16%205.5l-4%204h8z%20M16%2026.5l-4-4h8z%20M5.5%2016l4-4v8z%20M26.5%2016l-4-4v8z%22%20fill%3D%22%23ffffff%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%222.2%22%20fill%3D%22%23ffffff%22/%3E%3C/svg%3E") 16 16, all-scroll !important; user-select: none !important; }
